@@ -309,6 +309,9 @@ ControlMaquina::ControlMaquina(QObject *parent, QByteArray modo_p, Analog *analo
     TEMP_LEG2 = 0.0;
     TEMP_CTR_BRD = 0.0;
 
+    // Inicializacion defensiva (hardware): si loadConfig() no lograra setearlo,
+    // queda el valor por defecto seguro. loadConfig() puede sobreescribirlo.
+    NoBat2PreCarga = default_NoBat2PreCarga;
 
     loadConfig();
 
@@ -425,6 +428,27 @@ void ControlMaquina::on_update_hmi(){
 #define RUTA_SET            QString("CTRL_SETTING/")
 #define SET_SETTING(m)      setting.setValue(RUTA_SET+ QString("/" #m),m)
 
+// ====== Mecanismo de configuracion persistente (mismo patron que
+// controlConf.ini en AndesVolt_Ctrl_Islas10) ======
+// - RUTACONFBASE: prefijo de grupo dentro de /home/root/dcdcConf.ini
+// - default_<PARAM>: valor por defecto definido en el .h
+// - SET_LOC_PARAM_INT(PARAM, var): lee la clave RUTACONFBASE/PARAM; si no existe
+//   o no parsea como int, la (sobre)escribe con default_PARAM y la asigna a var.
+#define RUTACONFBASE                    (QString("DCDC_PARAM/"))
+
+#define SET_LOC_PARAM_INT(z,y)  if(setting.value(RUTACONFBASE + QString(#z))!=QVariant()){ \
+                                tempI = setting.value(RUTACONFBASE + QString(#z)).toInt(&ok);\
+                                if(!ok){\
+                                    tempI = default_##z;\
+                                    setting.setValue(RUTACONFBASE + QString(#z),tempI);\
+                                }\
+                                y = tempI;\
+                            }else{\
+                                tempI = default_##z;\
+                                setting.setValue(RUTACONFBASE + QString(#z),tempI);\
+                                y = tempI;\
+                            }
+
 void ControlMaquina::saveConfig(){
     QSettings setting(QString("/home/root/dcdcConf.ini"),QSettings::IniFormat);
 }
@@ -442,7 +466,12 @@ void ControlMaquina::saveConfig(){
 void ControlMaquina::loadConfig(){
     QSettings setting(QString("/home/root/dcdcConf.ini"),QSettings::IniFormat);
     int i;
+    int tempI;
     bool ok;
+
+    // ====== Parametros DCDC cargados desde dcdcConf.ini ======
+    // Modulo BMS (1-based) con resistencia de precarga. Default = default_NoBat2PreCarga (5).
+    SET_LOC_PARAM_INT(NoBat2PreCarga, NoBat2PreCarga)
 }
 
 void ControlMaquina::bat1OverTemp(){

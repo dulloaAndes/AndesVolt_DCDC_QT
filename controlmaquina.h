@@ -80,7 +80,12 @@ typedef struct{
 
 #define MAX_DIFF_VBUS_VBAT_2_INIT       (10.0)
 #define MAX_DIFF_VBUS_VBAT_2_FINAL      (20.0)
-#define NoBat2PreCarga                  (5)
+// Modulo BMS (1-based) que tiene resistencia de precarga en paralelo a su
+// switch serie. Queda abierto durante la precarga; los demas modulos cierran
+// y la corriente carga el bus a traves de esa R. El valor en uso se carga
+// desde /home/root/dcdcConf.ini (clave DCDC_PARAM/NoBat2PreCarga) y si falta o
+// es invalido se escribe/usa este default.
+#define default_NoBat2PreCarga          (5)
 
 #define TO_WAITDOWN_VAL                 (1200000) //20 minutos
 #define TO_WAIT1_VAL                    (1200000) //20 minutos
@@ -222,6 +227,9 @@ public:
 protected:
 
     QByteArray modo;
+
+    // Parametros cargados desde /home/root/dcdcConf.ini (patron controlConf.ini)
+    int NoBat2PreCarga;
 
     int estado;
     int estado_preError;
