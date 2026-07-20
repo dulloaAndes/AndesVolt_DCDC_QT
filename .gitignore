@@ -1,0 +1,30 @@
+# Qt Creator user-specific settings (contienen paths locales de la maquina)
+*.pro.user
+*.pro.user.*
+
+# Archivos de respaldo locales
+*.back
+*.back*
+*_old
+*_old.*
+*bms_ctrl_old.cpp
+
+# Build artifacts
+build-*/
+*.o
+*.obj
+*.moc
+*.rcc
+*.obj_list
+moc_*
+ui_*
+qrc_*
+
+# Binarios
+*.elf
+*.bin
+*.exe
+
+# Dropbox / OS metadata
+.DS_Store
+Thumbs.db
